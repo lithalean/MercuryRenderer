@@ -15,9 +15,8 @@ import Metal
 /// Owns the offscreen color + depth textures the scene pass renders into,
 /// sized to the drawable or to the MetalFX input resolution.
 /// `prepare` runs every frame and only recreates textures on size change.
-/// In-flight
-/// command buffers keep replaced textures alive via Metal refcounting, so
-/// mid-session recreation is safe.
+/// In-flight command buffers keep replaced textures alive via Metal
+/// refcounting, so mid-session recreation is safe.
 ///
 /// Isolation: nonisolated; an instance belongs to the thread that encodes
 /// the frame.
@@ -29,8 +28,8 @@ public final class SceneRenderTarget {
     public private(set) var depthTexture: MTLTexture?
 
     /// Per-pixel motion vectors (rg16Float, pixels) — allocated only while
-    /// `motionVectorsEnabled`; written by the caller's velocity pass after the scene
-    /// pass, consumed by the MetalFX temporal scaler
+    /// `motionVectorsEnabled`; written by the caller's velocity pass after the
+    /// scene pass, consumed by the MetalFX temporal scaler.
     public private(set) var velocityTexture: MTLTexture?
 
     /// When true, the depth attachment is stored after the scene pass (the

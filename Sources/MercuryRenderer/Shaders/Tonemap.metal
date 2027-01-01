@@ -76,7 +76,7 @@ fragment float4 tonemap_fragment(
     }
 
     color = tonemap_soft_clip(color * uniforms.exposure, uniforms.shoulderKnee);
-    // Reserved hooks (uniform slots wired, passes stubbed): eye-adaptation
-    // exposure scalar and a 3D color-grade LUT sample would apply here
+    // Extension point: an eye-adaptation exposure scalar and a 3D
+    // color-grade LUT sample would apply here (neither is wired yet)
     return float4(color, alpha);
 }

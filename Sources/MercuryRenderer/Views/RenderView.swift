@@ -67,7 +67,7 @@ public struct RenderView: ViewRepresentable {
 
     /// Holds the delegate strongly for the lifetime of the hosted view.
     public final class Coordinator {
-        let delegate: MTKViewDelegate
+        var delegate: MTKViewDelegate
         init(delegate: MTKViewDelegate) { self.delegate = delegate }
     }
 
@@ -94,11 +94,23 @@ public struct RenderView: ViewRepresentable {
         return view
     }
 
+    /// SwiftUI can re-create this struct with a different delegate for the
+    /// same hosted view; follow it, or the view keeps drawing with the old one.
+    private func update(_ view: MTKView, coordinator: Coordinator) {
+        guard coordinator.delegate !== delegate else { return }
+        coordinator.delegate = delegate
+        view.delegate = delegate
+    }
+
     #if os(macOS)
     public func makeNSView(context: Context) -> MTKView { makeMTKView() }
-    public func updateNSView(_ nsView: MTKView, context: Context) {}
+    public func updateNSView(_ nsView: MTKView, context: Context) {
+        update(nsView, coordinator: context.coordinator)
+    }
     #else
     public func makeUIView(context: Context) -> MTKView { makeMTKView() }
-    public func updateUIView(_ uiView: MTKView, context: Context) {}
+    public func updateUIView(_ uiView: MTKView, context: Context) {
+        update(uiView, coordinator: context.coordinator)
+    }
     #endif
 }

@@ -79,13 +79,15 @@ public final class MetalFXUpscaler {
     private var inputHeight = 0
     private var outputWidth = 0
     private var outputHeight = 0
+    private var colorFormat: MTLPixelFormat = .invalid
+    private var depthFormat: MTLPixelFormat = .invalid
 
     public init(device: MTLDevice) {
         self.device = device
     }
 
-    /// Ensure the scaler + output texture match the requested sizes,
-    /// recreating only on change (scaler creation is expensive — descriptor
+    /// Ensure the scaler + output texture match the requested sizes and
+    /// formats, recreating only on change (scaler creation is expensive — descriptor
     /// sizes are baked in). Returns false when the effect can't be created;
     /// the caller should fall back to the legacy path and stop asking.
     @discardableResult
@@ -100,7 +102,8 @@ public final class MetalFXUpscaler {
 
         if scaler != nil, outputTexture != nil,
            inputWidth == self.inputWidth, inputHeight == self.inputHeight,
-           outputWidth == self.outputWidth, outputHeight == self.outputHeight {
+           outputWidth == self.outputWidth, outputHeight == self.outputHeight,
+           colorFormat == self.colorFormat, depthFormat == self.depthFormat {
             return true
         }
 
@@ -123,7 +126,9 @@ public final class MetalFXUpscaler {
         }
         // Recreation is expensive — this should print once per size change,
         // not per frame (a per-frame stream here = the perf bug)
+        #if DEBUG
         print("🔍 MetalFX scaler created: \(inputWidth)×\(inputHeight) → \(outputWidth)×\(outputHeight)")
+        #endif
         // The velocity input is already in pixels pointing current → previous
         scaler.motionVectorScaleX = 1.0
         scaler.motionVectorScaleY = 1.0
@@ -140,6 +145,8 @@ public final class MetalFXUpscaler {
         self.inputHeight = inputHeight
         self.outputWidth = outputWidth
         self.outputHeight = outputHeight
+        self.colorFormat = colorFormat
+        self.depthFormat = depthFormat
         return outputTexture != nil
         #else
         return false
@@ -157,6 +164,8 @@ public final class MetalFXUpscaler {
         inputHeight = 0
         outputWidth = 0
         outputHeight = 0
+        colorFormat = .invalid
+        depthFormat = .invalid
     }
 
     /// Encode the upscale: low-res color/depth/motion → full-res

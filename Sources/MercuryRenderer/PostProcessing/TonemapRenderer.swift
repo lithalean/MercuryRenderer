@@ -18,7 +18,6 @@ import Metal
 
 public final class TonemapRenderer {
 
-    private let device: MTLDevice
     private let pipeline: MTLRenderPipelineState
 
     /// Scene multiplier applied before the curve (1.0 = neutral).
@@ -55,7 +54,6 @@ public final class TonemapRenderer {
     /// Tonemap.metal functions.
     public init(device: MTLDevice, library: MTLLibrary,
                 drawablePixelFormat: MTLPixelFormat = .bgra8Unorm) throws {
-        self.device = device
         guard let vertex = library.makeFunction(name: "tonemap_vertex"),
               let fragment = library.makeFunction(name: "tonemap_fragment") else {
             throw RendererError.shaderCreationFailed("Could not create tonemap shader functions")
